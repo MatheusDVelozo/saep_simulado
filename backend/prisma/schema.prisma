@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:senai@localhost:5432/saep?schema=public"
+}
+
+enum TipoVeiculo {
+  PASSEIO
+  UTILITARIO
+  MOTO
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+}
+
+model Usuario {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  email    String   @unique
+  senha    String
+  criadoEm DateTime @default(now())
+
+  movimentacoes Movimentacao[]
+
+  @@map("usuarios")
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  cpf       String   @unique
+  telefone  String
+  email     String   @unique
+  cnh       String   @unique
+  criadoEm  DateTime @default(now())
+
+  locacoes  Locacao[]
+
+  @@map("clientes")
+}
+
+model Veiculo {
+  id                   Int          @id @default(autoincrement())
+  modelo               String
+  marca                String
+  cor                  String
+  tipo                 TipoVeiculo
+  capacidade           Int
+  valorLocacao         Float
+  quantidadeDisponivel Int          @default(0)
+  estoqueMinimo        Int          @default(1)
+  criadoEm             DateTime     @default(now())
+  atualizadoEm         DateTime     @updatedAt
+
+  locacoes             Locacao[]
+  movimentacoes        Movimentacao[]
+
+  @@map("veiculos")
+}
+
+model Locacao {
+  id              Int      @id @default(autoincrement())
+
+  clienteId       Int
+  cliente         Cliente  @relation(fields: [clienteId], references: [id])
+
+  veiculoId       Int
+  veiculo         Veiculo  @relation(fields: [veiculoId], references: [id])
+
+  dataRetirada    DateTime
+  dataDevolucao   DateTime
+
+  valorTotal      Float
+
+  criadoEm        DateTime @default(now())
+
+  @@map("locacoes")
+}
+
+model Movimentacao {
+  id                 Int               @id @default(autoincrement())
+
+  veiculoId          Int
+  veiculo            Veiculo           @relation(fields: [veiculoId], references: [id])
+
+  usuarioId          Int
+  usuario            Usuario           @relation(fields: [usuarioId], references: [id])
+
+  tipo               TipoMovimentacao
+
+  quantidade         Int
+
+  dataMovimentacao   DateTime
+
+  criadoEm           DateTime          @default(now())
+
+  @@map("movimentacoes")
+}
